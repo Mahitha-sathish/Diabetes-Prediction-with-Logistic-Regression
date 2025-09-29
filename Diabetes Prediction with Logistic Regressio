@@ -1,0 +1,133 @@
+8 import pandas as pd
+
+import numpy as np
+
+import matplotlib.pyplot as plt
+
+import seaborn as sns
+
+from sklearn.model_selection import train_test_split
+
+from sklearn.preprocessing import StandardS
+from sklearn.linear_model import LogisticRegression
+
+from sklearn.metrics import accuracy_score, confusion_matrix, classification_report, roc_curve, auc
+
+# -------------------------- # 1. Sample PIMA Diabetes dataset (self-contained)
+
+# -------------------------- data = pd.DataFrame({
+
+'Pregnancies': [6,1,8,1,0,5,3,10,2,8],
+
+'Glucose': [148,85,183,89,137,116,78,115,197,125],
+
+'BloodPressure': [72,66,64,66,40,74,50,0,70,96],
+
+'SkinThickness': [35,29,0,23,35,0,32,0,45,0],
+
+'Insulin': [0,0,0,94,168,0,88,0,543,0],
+
+'BMI': [33.6,26.6,23.3,28.1,43.1,25.6,31.0,0,30.5,0],
+
+'DiabetesPedigreeFunction':
+
+[0.627,0.351,0.672,0.167,2.288,0.201,0.248,0.134,0.158,0.232],
+
+'Age': [50,31,32,21,33,30,26,29,53,54],
+
+'Outcome': [1,0,1,0,1,0,1,0,1,1]
+
+})
+
+print("First 5 rows:")
+
+print(data.head())
+
+# -------------------------- # 2. Handle missing/zero values
+
+# -------------------------- cols_with_zero = ['Glucose', 'BloodPressure', 'SkinThickness', 'Insulin',
+
+'BMI']
+
+data[cols_with_zero] = data[cols_with_zero].replace(0, np.nan)
+
+# Fill missing values with median
+
+data.fillna(data.median(), inplace=True)
+
+# -------------------------- # 3. Split features & target
+
+# -------------------------- X = data.drop('Outcome', axis=1)
+
+y = data['Outcome']
+
+# Standardize features
+
+scaler = StandardScaler()
+
+X_scaled = # Train-test split
+
+X_train, X_test, y_train, y_test = train_test_split(
+
+X_scaled, y, test_size=0.2, random_state=42
+
+)
+
+# -------------------------- # 4. Train Logistic Regression
+
+# -------------------------- model = LogisticRegression(random_state=42)
+
+model.fit(X_train, y_train)
+
+# Predictions
+
+y_pred = model.predict(X_test)
+
+y_prob = model.predict_proba(X_test)[:,1]
+
+# -------------------------- # 5. Evaluate model
+
+# -------------------------- print("\nAccuracy:", accuracy_score(y_test, y_pred))
+
+print("Confusion Matrix:\n", confusion_matrix(y_test, y_pred))
+
+print("Classification Report:\n", classification_report(y_test, y_pred))
+
+# Plot confusion matrix
+
+cm = confusion_matrix(y_test, y_pred)
+
+plt.figure(figsize=(5,4))
+
+sns.heatmap(cm, annot=True, fmt='d', cmap='Blues', xticklabels=['Non-Diabetic','Diabetic'], yticklabels=['Non-Diabetic','Diabetic'])
+
+plt.ylabel('Actual')
+
+plt.xlabel('Predicted')
+
+plt.title('Confusion Matrix')
+
+plt.show()
+
+# -------------------------- # 6. ROC Curve
+
+# --------------------------
+
+fpr, tpr, thresholds = roc_curve(y_test, y_prob)
+
+roc_auc = auc(fpr, tpr)
+
+plt.figure(figsize=(6,5))
+
+plt.plot(fpr, tpr, color='blue', label=f'ROC curve (AUC = {roc_auc:.2f})')
+plt.plot([0,1], [0,1], color='red', linestyle='--')
+
+plt.xlabel('False Positive Rate')
+
+plt.ylabel('True Positive Rate')
+
+plt.title('ROC Curve')
+
+plt.legend(loc='lower right')
+
+plt.show()
